@@ -15,9 +15,12 @@ export const site = {
   },
   googleAnalyticsId: "G-V3278SJ9PL",
   postsPerPage: 12,
+  /** Default share image (posts use their own photo). */
   socialImage: {
-    src: "/images/jacobproffer-og.jpg",
-    alt: "Jacob Proffer",
+    src: "/images/social.jpg",
+    alt: "Jacob Proffer: travel stories and notes on learning Japanese, with photos from Shinjuku, Skógafoss, Aurlandsdalen, and Owakudani.",
+    width: 1200,
+    height: 630,
   },
 };
 

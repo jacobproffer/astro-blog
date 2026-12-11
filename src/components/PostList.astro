@@ -11,9 +11,9 @@ const { posts } = Astro.props;
 
 <ol class="grid list-none grid-cols-[repeat(auto-fit,minmax(20rem,1fr))] gap-size-1 p-0">
   {
-    posts.map((post) => (
+    posts.map((post, index) => (
       <li class="relative grid items-start">
-        <ArticleCard post={post} headingLevel="h2" />
+        <ArticleCard post={post} headingLevel="h2" eager={index === 0} />
       </li>
     ))
   }

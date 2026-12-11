@@ -4,5 +4,5 @@ import { getPosts } from "@lib/posts";
 
 /** Keeps Hugo's feed URL (/index.xml) so existing subscribers still work. */
 export async function GET(context: APIContext) {
-  return postsFeed(context, await getPosts());
+  return await postsFeed(context, await getPosts());
 }

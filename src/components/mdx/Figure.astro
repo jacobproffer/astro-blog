@@ -1,23 +1,28 @@
 ---
 /** Replaces the Hugo `image` shortcode inside post bodies. */
-import { Image } from "astro:assets";
+import { Picture } from "astro:assets";
 import { getImage } from "@lib/images";
+import { gridImageSizes, pictureFormats, postImageSizes } from "@lib/image-sizes";
 
 interface Props {
   src: string;
   alt: string;
+  /** Set on figures inside an <ImageGrid>, which show at half width. */
+  half?: boolean;
 }
 
-const { src, alt } = Astro.props;
+const { src, alt, half = false } = Astro.props;
 ---
 
 <div class="[p+&]:my-size-1">
-  <Image
+  <Picture
+    {...pictureFormats}
     class="m-0 block size-full object-contain"
+    pictureAttributes={{ class: "contents" }}
     src={getImage(src)}
     alt={alt}
-    widths={[480, 670, 800, 1200]}
-    sizes="(max-width: 766px) 100vw, (max-width: 1259px) 80vw, 800px"
+    widths={[480, 600, 800, 1200]}
+    sizes={half ? gridImageSizes : postImageSizes}
     decoding="async"
     loading="lazy"
   />

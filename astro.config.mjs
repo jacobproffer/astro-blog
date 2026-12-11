@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig } from "astro/config";
+import { defineConfig, fontProviders } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import mdx from "@astrojs/mdx";
 import imageRedirects from "./integrations/image-redirects.mjs";
@@ -21,6 +21,20 @@ export default defineConfig({
     "/japanese/posts/1/": "/japanese/",
     "/travel/posts/1/": "/travel/",
   },
+  // Work Sans is downloaded at build time and served from this site,
+  // instead of loading from Google Fonts in the visitor's browser.
+  fonts: [
+    {
+      provider: fontProviders.google(),
+      name: "Work Sans",
+      cssVariable: "--font-work-sans",
+      weights: [400, 500],
+      styles: ["normal"],
+      // latin-ext covers Icelandic and Romanian characters (Þ, ð, ș, ă…).
+      subsets: ["latin", "latin-ext"],
+      fallbacks: ["sans-serif"],
+    },
+  ],
   image: {
     service: {
       entrypoint: "astro/assets/services/sharp",
