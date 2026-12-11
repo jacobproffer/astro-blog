@@ -1,36 +1,40 @@
 ---
+import { button, navItem, navItemPrimary } from "@lib/classes";
 import { navLinks } from "../site.config";
 
-/** Compare paths ignoring trailing slashes, so /about and /about/ match. */
-const normalize = (path: string) => path.replace(/\/+$/, "") || "/";
-const currentPath = normalize(Astro.url.pathname);
+/** As in Hugo, a menu link is current only on the page it points to. */
+const currentPath = Astro.url.pathname;
+const isCurrent = (href: string) => currentPath === href;
 ---
 
 <!--
   Progressive enhancement: without JavaScript the links are always visible.
-  The script reveals the toggle and collapses the list on small screens.
+  The script reveals the toggle and collapses the list below the tablet
+  breakpoint, using data-menu on the header.
 -->
-<nav aria-label="Primary" class="primary-nav max-md:w-full md:w-auto" data-menu="open">
+<nav aria-label="Primary" data-navigation>
   <button
     type="button"
-    class="primary-nav-toggle cursor-pointer md:hidden"
-    aria-expanded="true"
-    aria-controls="primary-nav-list"
+    class:list={[button, "relative tablet:hidden"]}
+    aria-controls="navigation-list"
+    aria-expanded="false"
+    data-navigation-toggle
     hidden
   >
-    Menu
+    Open Menu
   </button>
+
   <ul
-    id="primary-nav-list"
-    class="flex flex-col gap-2 max-md:mt-4 md:flex-row md:gap-6"
+    id="navigation-list"
+    class="flex max-tablet:group-data-[menu=closed]/header:hidden max-tablet:group-data-[menu=open]/header:absolute max-tablet:group-data-[menu=open]/header:top-[100px] max-tablet:group-data-[menu=open]/header:left-0 max-tablet:group-data-[menu=open]/header:flex-col max-tablet:group-data-[menu=open]/header:gap-y-size-4"
   >
     {
       navLinks.map(({ label, href }) => (
-        <li>
+        <li class="tablet:not-last:mr-size-20-40">
           <a
+            class:list={[navItem, navItemPrimary, "py-size-1"]}
             href={href}
-            aria-current={normalize(href) === currentPath ? "page" : undefined}
-            class="underline-offset-4 hover:underline aria-[current=page]:font-semibold aria-[current=page]:underline"
+            aria-current={isCurrent(href) ? "page" : undefined}
           >
             {label}
           </a>
@@ -40,45 +44,54 @@ const currentPath = normalize(Astro.url.pathname);
   </ul>
 </nav>
 
-<style>
-  @media (width < 48rem) {
-    .primary-nav[data-menu="closed"] ul {
-      display: none;
-    }
-  }
-</style>
-
 <script>
-  for (const nav of document.querySelectorAll<HTMLElement>(".primary-nav")) {
-    const toggle = nav.querySelector<HTMLButtonElement>(".primary-nav-toggle");
-    if (!toggle) continue;
+  const header = document.querySelector<HTMLElement>("[data-header]");
+  const nav = document.querySelector<HTMLElement>("[data-navigation]");
+  const toggle = nav?.querySelector<HTMLButtonElement>("[data-navigation-toggle]");
+
+  if (header && nav && toggle) {
+    const isOpen = () => header.dataset.menu === "open";
 
     const setOpen = (open: boolean) => {
-      nav.dataset.menu = open ? "open" : "closed";
+      header.dataset.menu = open ? "open" : "closed";
       toggle.setAttribute("aria-expanded", String(open));
+      toggle.textContent = open ? "Close Menu" : "Open Menu";
+      if (open) header.removeAttribute("data-faded");
     };
 
     toggle.hidden = false;
     setOpen(false);
 
-    toggle.addEventListener("click", () => {
-      setOpen(toggle.getAttribute("aria-expanded") !== "true");
+    toggle.addEventListener("click", () => setOpen(!isOpen()));
+
+    // Close when a click lands outside the navigation.
+    document.addEventListener("click", (event) => {
+      if (isOpen() && !nav.contains(event.target as Node)) setOpen(false);
     });
 
-    // Escape closes the menu and returns focus to the toggle.
     nav.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && nav.dataset.menu === "open") {
+      if (!isOpen()) return;
+
+      // Escape closes the menu and returns focus to the toggle.
+      if (event.key === "Escape") {
         setOpen(false);
         toggle.focus();
+        return;
       }
-    });
 
-    // Close when focus or a click moves outside the nav.
-    nav.addEventListener("focusout", (event) => {
-      if (!nav.contains(event.relatedTarget as Node | null)) setOpen(false);
-    });
-    document.addEventListener("click", (event) => {
-      if (!nav.contains(event.target as Node)) setOpen(false);
+      // Keep focus inside the open menu.
+      if (event.key === "Tab") {
+        const focusable = nav.querySelectorAll<HTMLElement>("a[href], button");
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     });
   }
 </script>

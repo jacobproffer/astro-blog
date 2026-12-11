@@ -1,11 +1,117 @@
 ---
+import { Image } from "astro:assets";
 import BaseLayout from "@layouts/BaseLayout.astro";
-import Hero from "@components/Hero.astro";
-import { site } from "../site.config";
+import Container from "@components/Container.astro";
+import ArticleCard from "@components/ArticleCard.astro";
+import JsonLd from "@components/JsonLd.astro";
+import { getImage } from "@lib/images";
+import { getPosts, getTerms } from "@lib/posts";
+import { featuredSeries, site } from "../site.config";
 
-const pageTitle = site.name;
+const recent = (await getPosts()).slice(0, 5);
+const seriesTerms = await getTerms("series");
+const series = featuredSeries.flatMap(({ name, image }) => {
+  const term = seriesTerms.find((t) => t.title === name);
+  return term ? [{ ...term, image }] : [];
+});
+
+const siteUrl = new URL("/", Astro.site).toString();
+const schema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${siteUrl}#website`,
+      url: siteUrl,
+      name: site.name,
+      description: site.description,
+      inLanguage: site.lang,
+      publisher: { "@id": `${siteUrl}#person` },
+    },
+    {
+      "@type": "Person",
+      "@id": `${siteUrl}#person`,
+      name: site.author.name,
+      url: siteUrl,
+      sameAs: [site.author.url, "https://github.com/jacobproffer/", "https://dribbble.com/jacobproffer/"],
+    },
+  ],
+};
 ---
 
-<BaseLayout pageTitle={pageTitle}>
-  <Hero headline={pageTitle} />
+<BaseLayout pageTitle={site.homeTitle} pageDescription={site.description}>
+  <h1 class="sr-only">Travel Adventures and Japanese Language Insights by Jacob Proffer</h1>
+
+  <div class="grid gap-y-size-50-100">
+    <section class="pt-size-125-175">
+      <Container>
+        <div class="mb-size-30-60 grid items-center justify-between gap-size-1">
+          <h2 class="m-0">Recent Travel and Language Posts</h2>
+          <p class="m-0 max-w-[80ch]">
+            Dive into recent stories from my travels across Japan and Iceland. Whether you're
+            passionate about language or adventure, you'll find inspiration for your own travels and
+            language-learning journey.
+          </p>
+        </div>
+
+        <ol
+          class="grid list-none items-start gap-size-1 p-0 max-mobile:grid-cols-1 mobile:max-tablet:grid-cols-2 tablet:grid-cols-12 tablet:grid-rows-[repeat(6,auto)] tablet:gap-size-0"
+        >
+          {
+            recent.map((post, index) => (
+              <li
+                class:list={[
+                  "relative grid",
+                  index === 0
+                    ? "col-span-full tablet:col-[1/span_8] tablet:row-[1/span_6]"
+                    : "tablet:col-[9/span_4]",
+                ]}
+              >
+                <ArticleCard post={post} featured={index === 0} />
+              </li>
+            ))
+          }
+        </ol>
+      </Container>
+    </section>
+
+    <section>
+      <Container>
+        <div class="mb-size-30-60 flex items-center justify-between gap-size-1">
+          <h2 class="m-0">Select Series</h2>
+        </div>
+
+        <ol class="grid list-none grid-cols-4 gap-x-size-1 gap-y-size-3 p-0 max-tablet:grid-cols-2">
+          {
+            series.map((term) => (
+              <li>
+                <a
+                  class="group grid gap-y-size-1 text-white hover:text-orange"
+                  href={`/series/${term.slug}/`}
+                  aria-label={`View ${term.title} series`}
+                >
+                  <div class="aspect-square overflow-hidden rounded-(--spacing-size-0) bg-orange max-tablet:aspect-[1200/795]">
+                    <Image
+                      class="size-full object-cover transition-transform group-hover:scale-[1.02]"
+                      src={getImage(term.image)}
+                      alt=""
+                      width={1200}
+                      height={795}
+                      widths={[300, 600, 900]}
+                      sizes="(min-width: 1080px) 25vw, 50vw"
+                      fit="cover"
+                      position="attention"
+                    />
+                  </div>
+                  <h3 class="text-h6">{term.title}</h3>
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </Container>
+    </section>
+  </div>
+
+  <JsonLd schema={schema} />
 </BaseLayout>

@@ -1,0 +1,38 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import Container from "@components/Container.astro";
+import PageHeading from "@components/PageHeading.astro";
+import PostList from "@components/PostList.astro";
+import { isTermIndexable, type Taxonomy, type Term } from "@lib/posts";
+import { site } from "../site.config";
+
+interface Props {
+  taxonomy: Taxonomy;
+  term: Term;
+}
+
+const { taxonomy, term } = Astro.props;
+const count = term.posts.length;
+const posts = `${count} ${count === 1 ? "post" : "posts"}`;
+
+const description = {
+  tags: `${posts} tagged “${term.title}” on Jacob Proffer's travel and Japanese-learning blog, newest first.`,
+  series: `Every post in the ${term.title} series (${posts}) on Jacob Proffer's travel and Japanese-learning blog, in one place.`,
+  categories: `${posts} in the ${term.title} category on Jacob Proffer's travel and Japanese-learning blog, newest first.`,
+}[taxonomy];
+
+const label = { tags: "Tag", series: "Series", categories: "Category" }[taxonomy];
+---
+
+<BaseLayout
+  pageTitle={`${term.title} ${taxonomy === "series" ? "Series" : `- ${label}`} - ${site.name}`}
+  pageDescription={description}
+  seo={{ noindex: !isTermIndexable(taxonomy, term) }}
+>
+  <section class="pt-size-125-175" aria-labelledby="list-headline">
+    <Container>
+      <PageHeading>{term.title}</PageHeading>
+      <PostList posts={term.posts} />
+    </Container>
+  </section>
+</BaseLayout>

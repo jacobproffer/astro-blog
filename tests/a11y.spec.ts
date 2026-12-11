@@ -4,8 +4,13 @@ import AxeBuilder from "@axe-core/playwright";
 // Add new routes here as the site grows.
 const pages = [
   { name: "Home", path: "/" },
-  { name: "About", path: "/about" },
-  { name: "404", path: "/404" },
+  { name: "Section list", path: "/travel/" },
+  { name: "Paginated list", path: "/travel/posts/2/" },
+  { name: "Post", path: "/travel/japan-blog-04/" },
+  { name: "Post with image grid", path: "/travel/south-coast-iceland/" },
+  { name: "Tags", path: "/tags/" },
+  { name: "Series term", path: "/series/japan-2017/" },
+  { name: "404", path: "/404/" },
 ];
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
@@ -38,7 +43,7 @@ test.describe("Keyboard navigation", () => {
     await page.goto("/");
     await page.keyboard.press("Tab");
 
-    const skipLink = page.getByRole("link", { name: "Skip to main content" });
+    const skipLink = page.getByRole("link", { name: "Skip to Main Content" });
     await expect(skipLink).toBeFocused();
     await expect(skipLink).toBeInViewport();
 

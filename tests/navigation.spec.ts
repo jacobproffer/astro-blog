@@ -3,25 +3,18 @@ import AxeBuilder from "@axe-core/playwright";
 
 const isMobile = (projectName: string) => projectName === "mobile";
 
-const primaryNav = (page: Page) =>
-  page.getByRole("navigation", { name: "Primary" });
+const primaryNav = (page: Page) => page.getByRole("navigation", { name: "Primary" });
+const menuToggle = (page: Page) => primaryNav(page).getByRole("button", { name: /Menu/ });
 
 test.describe("Primary navigation", () => {
-  test("marks the current page with aria-current", async ({ page }, testInfo) => {
-    await page.goto("/about");
+  test("marks the current section with aria-current", async ({ page }, testInfo) => {
+    await page.goto("/travel/");
     const nav = primaryNav(page);
 
-    if (isMobile(testInfo.project.name)) {
-      await nav.getByRole("button", { name: "Menu" }).click();
-    }
+    if (isMobile(testInfo.project.name)) await menuToggle(page).click();
 
-    await expect(nav.getByRole("link", { name: "About" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    await expect(nav.getByRole("link", { name: "Home" })).not.toHaveAttribute(
-      "aria-current",
-    );
+    await expect(nav.getByRole("link", { name: "Travel" })).toHaveAttribute("aria-current", "page");
+    await expect(nav.getByRole("link", { name: "Japanese" })).not.toHaveAttribute("aria-current");
   });
 
   test("shows links without a toggle on desktop", async ({ page }, testInfo) => {
@@ -30,9 +23,9 @@ test.describe("Primary navigation", () => {
     await page.goto("/");
     const nav = primaryNav(page);
 
-    await expect(nav.getByRole("button", { name: "Menu" })).toBeHidden();
-    await expect(nav.getByRole("link", { name: "Home" })).toBeVisible();
-    await expect(nav.getByRole("link", { name: "About" })).toBeVisible();
+    await expect(menuToggle(page)).toBeHidden();
+    await expect(nav.getByRole("link", { name: "Japanese" })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Travel" })).toBeVisible();
   });
 });
 
@@ -43,29 +36,29 @@ test.describe("Mobile menu", () => {
 
   test("opens and closes with the toggle", async ({ page }) => {
     await page.goto("/");
-    const nav = primaryNav(page);
-    const toggle = nav.getByRole("button", { name: "Menu" });
-    const aboutLink = nav.getByRole("link", { name: "About" });
+    const toggle = menuToggle(page);
+    const travelLink = primaryNav(page).getByRole("link", { name: "Travel" });
 
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
-    await expect(aboutLink).toBeHidden();
+    await expect(toggle).toHaveText("Open Menu");
+    await expect(travelLink).toBeHidden();
 
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
-    await expect(aboutLink).toBeVisible();
+    await expect(toggle).toHaveText("Close Menu");
+    await expect(travelLink).toBeVisible();
 
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
-    await expect(aboutLink).toBeHidden();
+    await expect(travelLink).toBeHidden();
   });
 
   test("Escape closes the menu and returns focus to the toggle", async ({ page }) => {
     await page.goto("/");
-    const nav = primaryNav(page);
-    const toggle = nav.getByRole("button", { name: "Menu" });
+    const toggle = menuToggle(page);
 
     await toggle.click();
-    await nav.getByRole("link", { name: "Home" }).focus();
+    await primaryNav(page).getByRole("link", { name: "Japanese" }).focus();
     await page.keyboard.press("Escape");
 
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
@@ -74,17 +67,17 @@ test.describe("Mobile menu", () => {
 
   test("closes when clicking outside", async ({ page }) => {
     await page.goto("/");
-    const toggle = primaryNav(page).getByRole("button", { name: "Menu" });
+    const toggle = menuToggle(page);
 
     await toggle.click();
-    await page.locator("main").click();
+    await page.mouse.click(10, 700);
 
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
   });
 
   test("has no axe violations while open", async ({ page }) => {
     await page.goto("/");
-    await primaryNav(page).getByRole("button", { name: "Menu" }).click();
+    await menuToggle(page).click();
 
     const results = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
@@ -97,22 +90,66 @@ test.describe("Mobile menu", () => {
 
     test("shows all links and no toggle", async ({ page }) => {
       await page.goto("/");
-      const nav = primaryNav(page);
 
-      await expect(nav.getByRole("button", { name: "Menu" })).toBeHidden();
-      await expect(nav.getByRole("link", { name: "About" })).toBeVisible();
+      await expect(menuToggle(page)).toBeHidden();
+      await expect(primaryNav(page).getByRole("link", { name: "Travel" })).toBeVisible();
     });
   });
 });
 
 test.describe("Footer", () => {
-  test("has navigation and a copyright notice", async ({ page }) => {
+  test("has taxonomy links and a copyright notice", async ({ page }) => {
     await page.goto("/");
     const footer = page.getByRole("contentinfo");
 
     await expect(
-      footer.getByRole("navigation", { name: "Footer" }).getByRole("link"),
-    ).toHaveCount(2);
-    await expect(footer).toContainText(`© ${new Date().getFullYear()}`);
+      footer.getByRole("navigation", { name: "Taxonomies" }).getByRole("link"),
+    ).toHaveCount(3);
+    await expect(footer).toContainText(`© Jacob Proffer ${new Date().getFullYear()}`);
+  });
+});
+
+test.describe("Content", () => {
+  test("old Hugo alias redirects to the post", async ({ page }) => {
+    await page.goto("/education/learning-hiragana/");
+    await expect(page).toHaveURL(/\/japanese\/learning-hiragana\/$/);
+  });
+
+  test("RSS feed is served at /index.xml", async ({ request }) => {
+    const response = await request.get("/index.xml");
+    expect(response.ok()).toBe(true);
+    expect(await response.text()).toContain("<rss");
+  });
+
+  test("section feeds are served where Hugo had them", async ({ request }) => {
+    for (const path of ["/travel/index.xml", "/japanese/index.xml"]) {
+      const response = await request.get(path);
+      expect(response.ok()).toBe(true);
+      expect(await response.text()).toContain("<rss");
+    }
+  });
+
+  test("sitemap lists posts with lastmod and skips noindexed pages", async ({ request }) => {
+    const response = await request.get("/sitemap.xml");
+    expect(response.ok()).toBe(true);
+    const xml = await response.text();
+    expect(xml).toContain("/travel/japan-blog-04/</loc><lastmod>");
+    expect(xml).not.toContain("/categories/");
+    expect(xml).not.toContain("/404");
+  });
+
+  test("thin tag pages and the 404 page are noindexed", async ({ page }) => {
+    for (const path of ["/tags/adjective/", "/nope/"]) {
+      await page.goto(path);
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    }
+    await page.goto("/tags/japan/");
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /^index/);
+  });
+
+  test("post images are optimized by Astro", async ({ page }) => {
+    await page.goto("/travel/japan-blog-04/");
+    const src = await page.locator("article img").nth(1).getAttribute("src");
+    expect(src).toMatch(/^\/_astro\/.+\.webp$/);
   });
 });

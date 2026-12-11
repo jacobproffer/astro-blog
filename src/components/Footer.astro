@@ -1,18 +1,26 @@
 ---
 import Container from "@components/Container.astro";
-import { navLinks, site } from "../site.config";
+import { navItem, navItemFooter } from "@lib/classes";
+import { footerLinks, site } from "../site.config";
 
 const year = new Date().getFullYear();
+const currentPath = Astro.url.pathname;
 ---
 
-<footer class="mt-16 py-8 text-sm">
-  <Container class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-    <nav aria-label="Footer">
-      <ul class="flex flex-wrap gap-x-6 gap-y-2">
+<footer class="mt-size-50-100 border-t-2 border-border bg-black">
+  <Container class="flex justify-evenly gap-x-size-1 gap-y-size-2 pt-5 max-mobile:flex-col">
+    <p class="m-0 flex-1 basis-0 py-size-1 text-14">&copy; {site.name} {year}</p>
+
+    <nav aria-label="Taxonomies">
+      <ul class="flex gap-size-1">
         {
-          navLinks.map(({ label, href }) => (
-            <li>
-              <a href={href} class="underline-offset-4 hover:underline">
+          footerLinks.map(({ label, href }) => (
+            <li class="relative">
+              <a
+                class:list={[navItem, navItemFooter, "py-size-1"]}
+                href={href}
+                aria-current={currentPath === href ? "page" : undefined}
+              >
                 {label}
               </a>
             </li>
@@ -20,7 +28,9 @@ const year = new Date().getFullYear();
         }
       </ul>
     </nav>
-    <p>&copy; {year} {site.name}</p>
-    <slot />
   </Container>
+
+  <div class="mt-size-75-150">
+    <img class="block size-full object-cover" src="/images/jacob-proffer-2.svg" alt="" />
+  </div>
 </footer>

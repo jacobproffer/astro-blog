@@ -1,0 +1,33 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import Container from "@components/Container.astro";
+import PageHeading from "@components/PageHeading.astro";
+import PostList from "@components/PostList.astro";
+import Pagination from "@components/Pagination.astro";
+import { sectionDescriptions, sectionTitles, type Post, type Section } from "@lib/posts";
+import { site } from "../site.config";
+
+interface Props {
+  section: Section;
+  posts: Post[];
+  page: number;
+  totalPages: number;
+}
+
+const { section, posts, page, totalPages } = Astro.props;
+const title = sectionTitles[section];
+const url = (n: number) => (n === 1 ? `/${section}/` : `/${section}/posts/${n}/`);
+---
+
+<BaseLayout
+  pageTitle={page > 1 ? `${title} Posts, Page ${page} - ${site.name}` : `${title} Posts - ${site.name}`}
+  pageDescription={page > 1 ? `${sectionDescriptions[section]} Page ${page}.` : sectionDescriptions[section]}
+>
+  <section class="pt-size-125-175" aria-labelledby="list-headline">
+    <Container>
+      <PageHeading>{title} Posts</PageHeading>
+      <PostList posts={posts} />
+    </Container>
+    <Pagination current={page} total={totalPages} url={url} />
+  </section>
+</BaseLayout>

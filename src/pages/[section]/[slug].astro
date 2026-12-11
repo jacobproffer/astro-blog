@@ -1,0 +1,164 @@
+---
+import type { GetStaticPaths } from "astro";
+import { Image } from "astro:assets";
+import { render } from "astro:content";
+import BaseLayout from "@layouts/BaseLayout.astro";
+import Container from "@components/Container.astro";
+import BlogPostingSchema from "@components/BlogPostingSchema.astro";
+import Figure from "@components/mdx/Figure.astro";
+import ImageGrid from "@components/mdx/ImageGrid.astro";
+import { getImage } from "@lib/images";
+import {
+  formatDate,
+  getPosts,
+  getRelated,
+  isoDate,
+  postSection,
+  postSlug,
+  postUrl,
+  urlize,
+  type Post,
+} from "@lib/posts";
+import { site } from "../../site.config";
+
+export const getStaticPaths = (async () => {
+  const posts = await getPosts();
+  return posts.map((post) => ({
+    params: { section: postSection(post), slug: postSlug(post) },
+    props: { post, related: getRelated(post, posts) },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  post: Post;
+  related: Post[];
+}
+
+const { post, related } = Astro.props;
+const { title, description, date, lastmod, images, tags, series, thumbnail, thumbnailAlt } = post.data;
+const { Content } = await render(post);
+
+const sortedTags = [...tags].sort();
+const sortedSeries = [...series].sort();
+
+/** Was .single__content-grid: children sit in a centred column of a 12-col grid. */
+const contentGrid =
+  "grid grid-cols-12 justify-center gap-y-size-1 *:col-[4/10] *:m-0 max-laptop:*:col-[3/11] max-laptop-sm:*:col-[2/12] max-mobile:*:col-span-full";
+
+/** Markdown body styles (was .single ul / .single a), applied from the wrapper. */
+const prose =
+  "[&_a]:underline [&>ul]:grid [&>ul]:gap-y-size-0 [&>ul]:p-0 [&>ul>li]:list-inside [&>ul>li]:list-[circle]";
+
+const footerItem = "grid gap-y-size-0 border-t-2 border-border pt-size-1";
+---
+
+<BaseLayout
+  pageTitle={`${title} - ${site.name}`}
+  pageDescription={description}
+  seo={{
+    type: "article",
+    image: images[0],
+    imageAlt: thumbnailAlt || title,
+    publishedTime: date,
+    modifiedTime: lastmod,
+    tags,
+  }}
+>
+  <article class="mb-size-75-150">
+    <div class="pt-size-125-175">
+      <Container>
+        <div class="mx-auto max-w-(--container-post)">
+          <div class={contentGrid}>
+            <h1 class="text-balance">{title}</h1>
+          </div>
+        </div>
+      </Container>
+    </div>
+
+    <div
+      class="mx-auto my-size-50-100 aspect-[1200/795] max-w-(--container-post) overflow-hidden rounded-lg max-laptop-sm:max-w-(--container-site)"
+    >
+      <Image
+        class="size-full object-cover"
+        src={getImage(thumbnail)}
+        alt={thumbnailAlt}
+        width={1200}
+        height={795}
+        widths={[480, 675, 900, 1200, 1800]}
+        sizes="(max-width: 1259px) 100vw, 1200px"
+        fit="cover"
+        position="attention"
+        priority
+      />
+    </div>
+
+    <Container>
+      <div class="mx-auto max-w-(--container-post)">
+        <div class:list={[contentGrid, prose]}>
+          <Content components={{ Figure, ImageGrid }} />
+
+          <footer class="mt-size-1! grid gap-y-size-2">
+            <div class={footerItem}>
+              <h2 class="m-0">Post Date</h2>
+              <time datetime={isoDate(date)}>{formatDate(date)}</time>
+            </div>
+
+            {
+              sortedTags.length > 0 && (
+                <div class={footerItem}>
+                  <h2 class="m-0" id="tag-headline">Tags</h2>
+                  <ol class="flex list-none flex-wrap gap-y-2.5 p-0" aria-labelledby="tag-headline">
+                    {sortedTags.map((tag, index) => (
+                      <li>
+                        {index > 0 && ", "}
+                        <a href={`/tags/${urlize(tag)}/`} rel="tag">
+                          {urlize(tag)}
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )
+            }
+
+            {
+              sortedSeries.length > 0 && (
+                <div class={footerItem}>
+                  <h2 class="m-0" id="series-headline">Series</h2>
+                  <ol class="flex list-none flex-wrap gap-y-2.5 p-0" aria-labelledby="series-headline">
+                    {sortedSeries.map((name, index) => (
+                      <li>
+                        {index > 0 && ", "}
+                        <a href={`/series/${urlize(name)}/`}>{name}</a>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )
+            }
+
+            {
+              related.length > 0 && (
+                <div class={footerItem}>
+                  <h2 class="m-0" id="other-posts-headline">Related Posts</h2>
+                  <ul
+                    class="relative grid list-none gap-y-size-0 p-0"
+                    aria-labelledby="other-posts-headline"
+                  >
+                    {related.map((p) => (
+                      <li>
+                        <a href={postUrl(p)}>{p.data.title}</a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )
+            }
+          </footer>
+        </div>
+      </div>
+    </Container>
+  </article>
+
+  <BlogPostingSchema post={post} />
+</BaseLayout>

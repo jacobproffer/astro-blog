@@ -1,0 +1,12 @@
+---
+import type { GetStaticPaths } from "astro";
+import TermPage from "@components/TermPage.astro";
+import { getTerms } from "@lib/posts";
+
+export const getStaticPaths = (async () => {
+  const terms = await getTerms("tags");
+  return terms.map((term) => ({ params: { term: term.slug }, props: { term } }));
+}) satisfies GetStaticPaths;
+---
+
+<TermPage taxonomy="tags" {...Astro.props} />
