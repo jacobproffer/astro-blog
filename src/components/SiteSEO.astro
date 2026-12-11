@@ -38,7 +38,13 @@ const imageAlt = seo.imageAlt ?? site.socialImage.alt;
   openGraph={{
     basic: { url: canonicalURL, title, type, image: imageURL },
     optional: { description, locale: site.locale, siteName: site.name },
-    image: { url: imageURL, secureUrl: imageURL, alt: imageAlt },
+    image: {
+      url: imageURL,
+      secureUrl: imageURL,
+      alt: imageAlt,
+      // Dimensions are only known for the default image.
+      ...(seo.image ? {} : { width: site.socialImage.width, height: site.socialImage.height }),
+    },
     article:
       type === "article"
         ? {
