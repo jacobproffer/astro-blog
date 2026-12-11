@@ -6,7 +6,7 @@
  * helper (375px → 1800px viewport range).
  */
 @theme {
-  --font-sans: "Work Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-work-sans), ui-sans-serif, system-ui, sans-serif;
 
   --color-black: #000;
   --color-off-black: #120907;

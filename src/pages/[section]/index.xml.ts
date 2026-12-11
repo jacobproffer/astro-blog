@@ -10,5 +10,5 @@ export const getStaticPaths = (() =>
 export async function GET(context: APIContext) {
   const section = context.params.section as Section;
   const posts = (await getPosts()).filter((post) => postSection(post) === section);
-  return postsFeed(context, posts, `${sectionTitles[section]} - ${site.name}`);
+  return await postsFeed(context, posts, `${sectionTitles[section]} - ${site.name}`);
 }

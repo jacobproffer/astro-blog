@@ -1,6 +1,7 @@
 ---
 import type { GetStaticPaths } from "astro";
-import { Image } from "astro:assets";
+import { Picture } from "astro:assets";
+import { pictureFormats } from "@lib/image-sizes";
 import { render } from "astro:content";
 import BaseLayout from "@layouts/BaseLayout.astro";
 import Container from "@components/Container.astro";
@@ -78,13 +79,15 @@ const footerItem = "grid gap-y-size-0 border-t-2 border-border pt-size-1";
     <div
       class="mx-auto my-size-50-100 aspect-[1200/795] max-w-(--container-post) overflow-hidden rounded-lg max-laptop-sm:max-w-(--container-site)"
     >
-      <Image
+      <Picture
+        {...pictureFormats}
+        pictureAttributes={{ class: "contents" }}
         class="size-full object-cover"
         src={getImage(thumbnail)}
         alt={thumbnailAlt}
         width={1200}
         height={795}
-        widths={[480, 675, 900, 1200, 1800]}
+        widths={[480, 675, 900, 1200]}
         sizes="(max-width: 1259px) 100vw, 1200px"
         fit="cover"
         position="attention"

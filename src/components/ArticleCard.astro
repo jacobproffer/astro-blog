@@ -1,5 +1,6 @@
 ---
-import { Image } from "astro:assets";
+import { Picture } from "astro:assets";
+import { pictureFormats } from "@lib/image-sizes";
 import { getImage } from "@lib/images";
 import { formatDate, isoDate, postUrl, type Post } from "@lib/posts";
 
@@ -8,9 +9,11 @@ interface Props {
   /** Large card used for the newest post on the home page. */
   featured?: boolean;
   headingLevel?: "h2" | "h3";
+  /** Load the thumbnail immediately (for cards visible on first paint). */
+  eager?: boolean;
 }
 
-const { post, featured = false, headingLevel = "h3" } = Astro.props;
+const { post, featured = false, headingLevel = "h3", eager = false } = Astro.props;
 const { title, date, thumbnail, thumbnailAlt } = post.data;
 const Heading = headingLevel;
 ---
@@ -31,7 +34,9 @@ const Heading = headingLevel;
     >
       {
         featured ? (
-          <Image
+          <Picture
+            {...pictureFormats}
+            pictureAttributes={{ class: "contents" }}
             class="size-full object-cover transition-transform group-hover:scale-[1.02]"
             src={getImage(thumbnail)}
             alt={thumbnailAlt}
@@ -44,7 +49,9 @@ const Heading = headingLevel;
             priority
           />
         ) : (
-          <Image
+          <Picture
+            {...pictureFormats}
+            pictureAttributes={{ class: "contents" }}
             class="size-full object-cover transition-transform group-hover:scale-[1.02]"
             src={getImage(thumbnail)}
             alt={thumbnailAlt}
@@ -53,6 +60,7 @@ const Heading = headingLevel;
             densities={[1, 2]}
             fit="cover"
             position="attention"
+            loading={eager ? "eager" : "lazy"}
           />
         )
       }

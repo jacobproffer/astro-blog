@@ -147,6 +147,31 @@ test.describe("Content", () => {
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /^index/);
   });
 
+  test("llms.txt lists every post as Markdown", async ({ request }) => {
+    const text = await (await request.get("/llms.txt")).text();
+    expect(text).toMatch(/^# Jacob Proffer/);
+    expect(text).toContain("/travel/japan-blog-04.md)");
+  });
+
+  test("posts have a Markdown copy without MDX components", async ({ request }) => {
+    const response = await request.get("/travel/south-coast-iceland.md");
+    expect(response.ok()).toBe(true);
+    const md = await response.text();
+    expect(md).toMatch(/^# Exploring Iceland's South Coast/);
+    expect(md).toMatch(/!\[[^\]]*\]\(https:\/\/jacobproffer\.com\/_astro\/.+\.webp\)/);
+    expect(md).not.toMatch(/<Figure|<ImageGrid/);
+  });
+
+  test("RSS items include full post content", async ({ request }) => {
+    const xml = await (await request.get("/travel/index.xml")).text();
+    expect(xml).toContain("<content:encoded>");
+  });
+
+  test("post images offer AVIF", async ({ page }) => {
+    await page.goto("/travel/japan-blog-04/");
+    await expect(page.locator('article picture source[type="image/avif"]').first()).toBeAttached();
+  });
+
   test("post images are optimized by Astro", async ({ page }) => {
     await page.goto("/travel/japan-blog-04/");
     const src = await page.locator("article img").nth(1).getAttribute("src");

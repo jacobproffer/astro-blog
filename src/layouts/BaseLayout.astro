@@ -1,5 +1,6 @@
 ---
 import "@styles/global.css";
+import { Font } from "astro:assets";
 import SiteSEO, { type SEOProps } from "@components/SiteSEO.astro";
 import Header from "@components/Header.astro";
 import Footer from "@components/Footer.astro";
@@ -38,12 +39,7 @@ const { pageTitle, pageDescription, seo } = Astro.props;
       href={new URL("/index.xml", Astro.site)}
     />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
+    <Font cssVariable="--font-work-sans" preload={[{ subset: "latin", weight: 400 }]} />
 
     {
       import.meta.env.PROD && (
