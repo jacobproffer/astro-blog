@@ -1,0 +1,35 @@
+---
+interface Props {
+  current: number;
+  total: number;
+  /** URL for a page number, e.g. 1 → /travel/, 2 → /travel/posts/2/ */
+  url: (page: number) => string;
+}
+
+const { current, total, url } = Astro.props;
+const pages = Array.from({ length: total }, (_, i) => i + 1);
+---
+
+{
+  total > 1 && (
+    <nav aria-labelledby="pagination-label">
+      <span id="pagination-label" hidden>Blog</span>
+      <span id="pagination-prefix" hidden>Page</span>
+      <ol class="mx-auto mt-size-75-150 flex max-w-max list-none justify-evenly gap-size-1 p-0">
+        {pages.map((page) => (
+          <li>
+            <a
+              class="grid size-[50px] place-content-center rounded-full text-white transition-colors hover:bg-orange hover:text-black aria-[current=page]:bg-orange aria-[current=page]:text-black"
+              id={`link-${page}`}
+              href={url(page)}
+              aria-current={page === current ? "page" : undefined}
+              aria-labelledby={`pagination-prefix link-${page}`}
+            >
+              {page}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )
+}

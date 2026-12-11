@@ -1,9 +1,16 @@
 ---
 import BaseLayout from "@layouts/BaseLayout.astro";
-import Hero from "@components/Hero.astro";
-const pageTitle = "404";
+import Container from "@components/Container.astro";
+import { site } from "../site.config";
 ---
 
-<BaseLayout pageTitle="404">
-  <Hero headline={pageTitle} />
+<BaseLayout pageTitle={`Page Not Found - ${site.name}`} seo={{ noindex: true }}>
+  <article class="pt-size-125-175">
+    <Container>
+      <div class="mx-auto grid max-w-(--container-post) grid-cols-12 gap-y-size-1 *:col-[4/10] *:m-0 max-laptop:*:col-[3/11] max-laptop-sm:*:col-[2/12] max-mobile:*:col-span-full">
+        <h1>404</h1>
+        <p>The page was not found. <a class="underline" href="/">Go home</a>?</p>
+      </div>
+    </Container>
+  </article>
 </BaseLayout>

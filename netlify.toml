@@ -1,0 +1,100 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# The sitemap now lives at Hugo's original /sitemap.xml again; point anything
+# that picked up Astro's default index there.
+[[redirects]]
+  from = "/sitemap-index.xml"
+  to = "/sitemap.xml"
+  status = 301
+
+# Real 301s for old Hugo URLs (Astro's redirect pages remain as a fallback).
+[[redirects]]
+  from = "/education/:slug/"
+  to = "/japanese/:slug/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/travel/posts/1/"
+  to = "/travel/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/japanese/posts/1/"
+  to = "/japanese/"
+  status = 301
+  force = true
+
+# Hugo pages and feeds that no longer exist. Netlify uses the first rule
+# that matches, so the feed rules come before the catch-alls.
+[[redirects]]
+  from = "/general/index.xml"
+  to = "/index.xml"
+  status = 301
+
+[[redirects]]
+  from = "/success/index.xml"
+  to = "/index.xml"
+  status = 301
+
+[[redirects]]
+  from = "/general/*"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/success/*"
+  to = "/"
+  status = 301
+
+# Hugo's per-taxonomy and per-term RSS feeds → the main feed.
+[[redirects]]
+  from = "/tags/index.xml"
+  to = "/index.xml"
+  status = 301
+
+[[redirects]]
+  from = "/tags/:term/index.xml"
+  to = "/index.xml"
+  status = 301
+
+[[redirects]]
+  from = "/series/index.xml"
+  to = "/index.xml"
+  status = 301
+
+[[redirects]]
+  from = "/series/:term/index.xml"
+  to = "/index.xml"
+  status = 301
+
+[[redirects]]
+  from = "/categories/index.xml"
+  to = "/index.xml"
+  status = 301
+
+[[redirects]]
+  from = "/categories/:term/index.xml"
+  to = "/index.xml"
+  status = 301
+
+# Full-size post images (/images/*.jpg) are redirected by dist/_redirects,
+# which integrations/image-redirects.mjs writes at build time.
+
+# Hashed build assets never change, so cache them for a year.
+[[headers]]
+  for = "/_astro/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

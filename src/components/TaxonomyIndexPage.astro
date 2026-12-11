@@ -1,0 +1,47 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import Container from "@components/Container.astro";
+import PageHeading from "@components/PageHeading.astro";
+import { getTerms, taxonomies, type Taxonomy } from "@lib/posts";
+import { site } from "../site.config";
+
+interface Props {
+  taxonomy: Taxonomy;
+}
+
+const { taxonomy } = Astro.props;
+const title = taxonomies[taxonomy];
+const terms = await getTerms(taxonomy);
+
+const descriptions: Record<Taxonomy, string> = {
+  tags: "Browse Jacob Proffer's travel and Japanese-learning posts by tag, from Akihabara and Shinjuku to Reykjavík and hiragana.",
+  series: "Browse post series by trip and topic: Japan 2017 through 2024, Iceland, Norway, Romania, and learning Japanese.",
+  categories: "Browse Jacob Proffer's travel and Japanese-learning posts by category.",
+};
+---
+
+<BaseLayout
+  pageTitle={`${title} - ${site.name}`}
+  pageDescription={descriptions[taxonomy]}
+  seo={{ noindex: taxonomy === "categories" }}
+>
+  <section class="pt-size-125-175" aria-labelledby="list-headline">
+    <Container>
+      <PageHeading>{title}</PageHeading>
+      <ol class="flex list-none flex-wrap gap-size-1 p-0">
+        {
+          terms.map((term) => (
+            <li>
+              <a
+                class="block w-fit rounded-[50px] border-2 border-border bg-off-black p-size-1 leading-none transition-colors hover:border-orange hover:bg-black"
+                href={`/${taxonomy}/${term.slug}/`}
+              >
+                {term.title}
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </Container>
+  </section>
+</BaseLayout>

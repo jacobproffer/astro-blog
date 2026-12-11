@@ -1,41 +1,58 @@
 ---
-import { SEO, type Props as SEOProps } from "astro-seo";
+import { SEO } from "astro-seo";
 import { site } from "../site.config";
+
+export interface SEOProps {
+  title?: string;
+  description?: string;
+  /** Social share image path under /public, e.g. "/images/foo.jpg". */
+  image?: string;
+  imageAlt?: string;
+  type?: "website" | "article";
+  publishedTime?: Date;
+  modifiedTime?: Date;
+  tags?: string[];
+  /** Keep the page out of search results (and drop its canonical link). */
+  noindex?: boolean;
+}
 
 interface Props {
   seo?: SEOProps;
 }
 
-const { seo } = Astro.props;
+const { seo = {} } = Astro.props;
 
-const title = seo?.title ?? site.name;
-const description = seo?.description ?? site.description;
+const title = seo.title ?? site.name;
+const description = seo.description ?? site.description;
+const type = seo.type ?? "website";
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
-const imageURL = new URL(site.socialImage.src, Astro.site).toString();
+const imageURL = new URL(seo.image ?? site.socialImage.src, Astro.site).toString();
+const imageAlt = seo.imageAlt ?? site.socialImage.alt;
 ---
 
 <SEO
   title={title}
   description={description}
-  canonical={canonicalURL}
+  canonical={seo.noindex ? null : canonicalURL}
+  noindex={seo.noindex}
   openGraph={{
-    basic: {
-      url: canonicalURL,
-      title,
-      type: "website",
-      image: imageURL,
-    },
-    optional: {
-      description,
-      locale: site.locale,
-      siteName: site.name,
-    },
-    image: {
-      url: imageURL,
-      secureUrl: imageURL,
-      alt: site.socialImage.alt,
-      width: site.socialImage.width,
-      height: site.socialImage.height,
-    },
+    basic: { url: canonicalURL, title, type, image: imageURL },
+    optional: { description, locale: site.locale, siteName: site.name },
+    image: { url: imageURL, secureUrl: imageURL, alt: imageAlt },
+    article:
+      type === "article"
+        ? {
+            publishedTime: seo.publishedTime?.toISOString(),
+            modifiedTime: seo.modifiedTime?.toISOString(),
+            tags: seo.tags,
+          }
+        : undefined,
+  }}
+  twitter={{
+    card: "summary_large_image",
+    title,
+    description,
+    image: imageURL,
+    imageAlt,
   }}
 />

@@ -1,0 +1,20 @@
+---
+import ArticleCard from "@components/ArticleCard.astro";
+import type { Post } from "@lib/posts";
+
+interface Props {
+  posts: Post[];
+}
+
+const { posts } = Astro.props;
+---
+
+<ol class="grid list-none grid-cols-[repeat(auto-fit,minmax(20rem,1fr))] gap-size-1 p-0">
+  {
+    posts.map((post) => (
+      <li class="relative grid items-start">
+        <ArticleCard post={post} headingLevel="h2" />
+      </li>
+    ))
+  }
+</ol>

@@ -1,1 +1,129 @@
 @import "tailwindcss";
+
+/*
+ * Design tokens carried over from the Hugo theme's SCSS variables.
+ * Fluid sizes use the same clamp() math as the old createFluidValue()
+ * helper (375px → 1800px viewport range).
+ */
+@theme {
+  --font-sans: "Work Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --color-black: #000;
+  --color-off-black: #120907;
+  --color-white: #fff;
+  --color-gray: #d9d9d9;
+  --color-orange: #ff683f;
+  --color-border: rgb(255 255 255 / 0.1);
+
+  --breakpoint-mobile: 767px;
+  --breakpoint-portrait: 880px;
+  --breakpoint-tablet: 1080px;
+  --breakpoint-laptop-sm: 1260px;
+  --breakpoint-laptop: 1440px;
+
+  --spacing-size-0: clamp(0.5rem, 0.1404vw + 0.4671rem, 0.625rem);
+  --spacing-size-1: clamp(1rem, 0.2807vw + 0.9342rem, 1.25rem);
+  --spacing-size-2: clamp(1.5rem, 0.4211vw + 1.4013rem, 1.875rem);
+  --spacing-size-3: clamp(2rem, 0.5614vw + 1.8684rem, 2.5rem);
+  --spacing-size-4: clamp(2.375rem, 0.8421vw + 2.1776rem, 3.125rem);
+  --spacing-size-5: clamp(3.5rem, 1.3333vw + 3.1875rem, 4.6875rem);
+  --spacing-size-20-40: clamp(1.25rem, 1.4035vw + 0.9211rem, 2.5rem);
+  --spacing-size-30-60: clamp(1.875rem, 2.1053vw + 1.3816rem, 3.75rem);
+  --spacing-size-50-100: clamp(3.125rem, 3.5088vw + 2.3026rem, 6.25rem);
+  --spacing-size-75-150: clamp(4.6875rem, 5.2632vw + 3.4539rem, 9.375rem);
+  --spacing-size-125-175: clamp(7.8125rem, 3.5088vw + 6.9901rem, 10.9375rem);
+
+  --container-site: 1280px;
+  --container-post: 1200px;
+
+  --text-14: 0.875rem;
+  --text-h1: clamp(2rem, 2.25vw + 1.47rem, 4rem);
+  --text-h2: 2.5rem;
+  --text-h3: 2rem;
+  --text-h6: 1.125rem;
+  --text-body: clamp(1rem, 0.1404vw + 0.9671rem, 1.125rem);
+
+  --default-transition-duration: 225ms;
+
+  --animate-fade-in: fade-in 1s both;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+/*
+ * Element defaults. These stay as base styles (rather than utility classes)
+ * because post bodies are rendered from Markdown, where elements can't carry
+ * classes of their own.
+ */
+@layer base {
+  /* Hugo's theme used the browser default line-height, not preflight's 1.5. */
+  html {
+    line-height: normal;
+  }
+
+  body {
+    @apply bg-black font-sans text-white;
+  }
+
+  main {
+    scroll-margin-top: 20px;
+  }
+
+  :is(h1, h2, h3) {
+    @apply font-medium text-balance;
+  }
+
+  :is(h1, h3) {
+    @apply m-0;
+  }
+
+  h1 {
+    @apply text-h1;
+  }
+
+  h2 {
+    @apply my-4 text-h2;
+  }
+
+  h3 {
+    @apply text-h3;
+  }
+
+  p {
+    @apply leading-[1.8];
+  }
+
+  time {
+    @apply text-orange;
+  }
+
+  a {
+    @apply text-inherit no-underline transition-[color,outline];
+  }
+
+  :is(a, button):focus-visible {
+    outline: max(2px, 0.08em) dashed var(--color-orange);
+    outline-offset: max(2px, 0.08em);
+  }
+
+  :is(img, svg) {
+    max-width: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

@@ -1,0 +1,66 @@
+---
+import { Image } from "astro:assets";
+import { getImage } from "@lib/images";
+import { formatDate, isoDate, postUrl, type Post } from "@lib/posts";
+
+interface Props {
+  post: Post;
+  /** Large card used for the newest post on the home page. */
+  featured?: boolean;
+  headingLevel?: "h2" | "h3";
+}
+
+const { post, featured = false, headingLevel = "h3" } = Astro.props;
+const { title, date, thumbnail, thumbnailAlt } = post.data;
+const Heading = headingLevel;
+---
+
+<div class="h-full" role="group" aria-label="article">
+  <a
+    class:list={[
+      "group relative z-10 grid h-full content-start items-start gap-size-1 rounded-lg bg-black text-white hover:text-orange",
+      featured ? "grid-cols-1 max-tablet:mb-size-1" : "grid-cols-[1fr_2fr]",
+    ]}
+    href={postUrl(post)}
+  >
+    <div
+      class:list={[
+        "pointer-events-none overflow-hidden rounded-(--spacing-size-0) bg-orange",
+        featured ? "aspect-[1200/795]" : "aspect-square",
+      ]}
+    >
+      {
+        featured ? (
+          <Image
+            class="size-full object-cover transition-transform group-hover:scale-[1.02]"
+            src={getImage(thumbnail)}
+            alt={thumbnailAlt}
+            width={792}
+            height={525}
+            widths={[375, 576, 792, 1200]}
+            sizes="(min-width: 1080px) 792px, 100vw"
+            fit="cover"
+            position="attention"
+            priority
+          />
+        ) : (
+          <Image
+            class="size-full object-cover transition-transform group-hover:scale-[1.02]"
+            src={getImage(thumbnail)}
+            alt={thumbnailAlt}
+            width={150}
+            height={150}
+            densities={[1, 2]}
+            fit="cover"
+            position="attention"
+          />
+        )
+      }
+    </div>
+
+    <div class="grid gap-y-size-0">
+      <time class="grid text-14" datetime={isoDate(date)}>{formatDate(date)}</time>
+      <Heading class:list={["m-0", !featured && "text-h6"]}>{title}</Heading>
+    </div>
+  </a>
+</div>

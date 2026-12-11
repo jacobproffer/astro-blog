@@ -1,0 +1,14 @@
+---
+import type { GetStaticPaths } from "astro";
+import SectionListPage from "@components/SectionListPage.astro";
+import { sectionPages } from "@lib/paginate";
+
+export const getStaticPaths = (async () => {
+  const pages = await sectionPages();
+  return pages
+    .filter(({ page }) => page > 1)
+    .map((props) => ({ params: { section: props.section, page: String(props.page) }, props }));
+}) satisfies GetStaticPaths;
+---
+
+<SectionListPage {...Astro.props} />
