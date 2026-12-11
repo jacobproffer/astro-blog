@@ -1,0 +1,11 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import Hero from "@components/Hero.astro";
+import { site } from "../site.config";
+
+const pageTitle = site.name;
+---
+
+<BaseLayout pageTitle={pageTitle}>
+  <Hero headline={pageTitle} />
+</BaseLayout>

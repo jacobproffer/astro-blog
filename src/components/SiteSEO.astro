@@ -1,0 +1,41 @@
+---
+import { SEO, type Props as SEOProps } from "astro-seo";
+import { site } from "../site.config";
+
+interface Props {
+  seo?: SEOProps;
+}
+
+const { seo } = Astro.props;
+
+const title = seo?.title ?? site.name;
+const description = seo?.description ?? site.description;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const imageURL = new URL(site.socialImage.src, Astro.site).toString();
+---
+
+<SEO
+  title={title}
+  description={description}
+  canonical={canonicalURL}
+  openGraph={{
+    basic: {
+      url: canonicalURL,
+      title,
+      type: "website",
+      image: imageURL,
+    },
+    optional: {
+      description,
+      locale: site.locale,
+      siteName: site.name,
+    },
+    image: {
+      url: imageURL,
+      secureUrl: imageURL,
+      alt: site.socialImage.alt,
+      width: site.socialImage.width,
+      height: site.socialImage.height,
+    },
+  }}
+/>
