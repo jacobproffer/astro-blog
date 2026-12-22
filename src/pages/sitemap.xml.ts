@@ -24,6 +24,8 @@ export async function GET({ site }: APIContext) {
     entries.push({ path: postUrl(post), lastmod: (post.data.lastmod ?? post.data.date).valueOf() });
   }
 
+  entries.push({ path: "/archive/" });
+
   for (const taxonomy of Object.keys(taxonomies) as Taxonomy[]) {
     if (taxonomy === "categories") continue;
     entries.push({ path: `/${taxonomy}/` });

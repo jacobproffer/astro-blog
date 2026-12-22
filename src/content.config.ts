@@ -19,6 +19,9 @@ const posts = defineCollection({
     thumbnailAlt: z.string().default(""),
     aliases: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
+    /** Part of a series that was never finished: still published at its URL,
+     * but left out of the home page, section lists and feeds. Listed on /archive/. */
+    archived: z.boolean().default(false),
   }),
 });
 

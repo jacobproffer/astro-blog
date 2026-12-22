@@ -10,6 +10,8 @@ const pages = [
   { name: "Post with image grid", path: "/travel/south-coast-iceland/" },
   { name: "Tags", path: "/tags/" },
   { name: "Series term", path: "/series/japan-2017/" },
+  { name: "Archive", path: "/archive/" },
+  { name: "Archived post", path: "/travel/romania-blog-02/" },
   { name: "404", path: "/404/" },
 ];
 

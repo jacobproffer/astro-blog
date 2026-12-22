@@ -15,6 +15,7 @@ import {
   getRelated,
   isoDate,
   postSection,
+  postSeries,
   postSlug,
   postUrl,
   urlize,
@@ -36,8 +37,10 @@ interface Props {
 }
 
 const { post, related } = Astro.props;
-const { title, description, date, lastmod, images, tags, series, thumbnail, thumbnailAlt } = post.data;
+const { title, description, date, archived, lastmod, images, tags, series, thumbnail, thumbnailAlt } = post.data;
 const { Content } = await render(post);
+
+const archivedSeries = archived ? postSeries(post) : undefined;
 
 const sortedTags = [...tags].sort();
 const sortedSeries = [...series].sort();
@@ -98,6 +101,17 @@ const footerItem = "grid gap-y-size-0 border-t-2 border-border pt-size-1";
     <Container>
       <div class="mx-auto max-w-(--container-post)">
         <div class:list={[contentGrid, prose]}>
+          {
+            archived && (
+              <aside class="rounded-lg border-2 border-border bg-off-black p-size-1 [&_a]:underline">
+                <p class="m-0">
+                  {archivedSeries ? `The ${archivedSeries} series was never finished, so this post` : "This post"}{" "}
+                  is kept in the <a href="/archive/">archive</a>.
+                </p>
+              </aside>
+            )
+          }
+
           <Content components={{ Figure, ImageGrid }} />
 
           <footer class="mt-size-1! grid gap-y-size-2">

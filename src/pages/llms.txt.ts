@@ -1,13 +1,14 @@
 import type { APIContext } from "astro";
 import { markdownUrl } from "@lib/markdown";
-import { getPosts, postSection, sections, sectionDescriptions, sectionTitles } from "@lib/posts";
+import { getArchivedPosts, getListedPosts, postSection, sections, sectionDescriptions, sectionTitles } from "@lib/posts";
 import { site as siteConfig } from "../site.config";
 
 /** Index of the site for AI tools (https://llmstxt.org). */
 export async function GET({ site }: APIContext) {
   const base = site ?? new URL(siteConfig.url);
   const abs = (path: string) => new URL(path, base).toString();
-  const posts = await getPosts();
+  const posts = await getListedPosts();
+  const archived = await getArchivedPosts();
 
   const lines = [
     `# ${siteConfig.name}`,
@@ -20,6 +21,13 @@ export async function GET({ site }: APIContext) {
   for (const section of sections) {
     lines.push("", `## ${sectionTitles[section]}`, "", sectionDescriptions[section], "");
     for (const post of posts.filter((p) => postSection(p) === section)) {
+      lines.push(`- [${post.data.title}](${abs(markdownUrl(post))}): ${post.data.description}`);
+    }
+  }
+
+  if (archived.length > 0) {
+    lines.push("", "## Archive", "", "Posts from trip series that were never finished.", "");
+    for (const post of archived) {
       lines.push(`- [${post.data.title}](${abs(markdownUrl(post))}): ${post.data.description}`);
     }
   }

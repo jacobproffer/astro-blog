@@ -6,10 +6,10 @@ import Container from "@components/Container.astro";
 import ArticleCard from "@components/ArticleCard.astro";
 import JsonLd from "@components/JsonLd.astro";
 import { getImage } from "@lib/images";
-import { getPosts, getTerms } from "@lib/posts";
+import { getListedPosts, getTerms } from "@lib/posts";
 import { featuredSeries, site } from "../site.config";
 
-const recent = (await getPosts()).slice(0, 5);
+const recent = (await getListedPosts()).slice(0, 5);
 const seriesTerms = await getTerms("series");
 const series = featuredSeries.flatMap(({ name, image }) => {
   const term = seriesTerms.find((t) => t.title === name);
