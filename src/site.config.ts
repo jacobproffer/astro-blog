@@ -40,6 +40,7 @@ export const footerLinks: NavLink[] = [
   { label: "Tags", href: "/tags/" },
   { label: "Categories", href: "/categories/" },
   { label: "Series", href: "/series/" },
+  { label: "Archive", href: "/archive/" },
 ];
 
 /** Series featured on the home page, with their cover images. */

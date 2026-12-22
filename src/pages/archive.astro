@@ -1,0 +1,43 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import Container from "@components/Container.astro";
+import PageHeading from "@components/PageHeading.astro";
+import PostList from "@components/PostList.astro";
+import { getArchivedPosts, postSeries, urlize, type Post } from "@lib/posts";
+import { site } from "../site.config";
+
+/** Archived posts grouped by series, each series in reading order (oldest first). */
+const groups = new Map<string, Post[]>();
+for (const post of (await getArchivedPosts()).reverse()) {
+  const name = postSeries(post) ?? "Other";
+  groups.set(name, [...(groups.get(name) ?? []), post]);
+}
+---
+
+<BaseLayout
+  pageTitle={`Archive - ${site.name}`}
+  pageDescription="Posts from trip series that were never finished, including Osaka in 2019 and Bucharest, Romania, kept here so they stay readable."
+>
+  <section class="pt-size-125-175" aria-labelledby="list-headline">
+    <Container>
+      <PageHeading>Archive</PageHeading>
+      <p class="mt-0 mb-size-30-60 max-w-[80ch]">
+        These posts belong to series I started but never finished. They stay here so they can still
+        be read, but they don't appear in the main post lists or feeds.
+      </p>
+
+      <div class="grid gap-y-size-50-100">
+        {
+          [...groups].map(([name, posts]) => (
+            <section aria-labelledby={`series-${urlize(name)}`}>
+              <h2 class="mt-0 mb-size-1" id={`series-${urlize(name)}`}>
+                {name}
+              </h2>
+              <PostList posts={posts} headingLevel="h3" />
+            </section>
+          ))
+        }
+      </div>
+    </Container>
+  </section>
+</BaseLayout>

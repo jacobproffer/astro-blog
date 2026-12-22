@@ -4,16 +4,17 @@ import type { Post } from "@lib/posts";
 
 interface Props {
   posts: Post[];
+  headingLevel?: "h2" | "h3";
 }
 
-const { posts } = Astro.props;
+const { posts, headingLevel = "h2" } = Astro.props;
 ---
 
 <ol class="grid list-none grid-cols-[repeat(auto-fit,minmax(20rem,1fr))] gap-size-1 p-0">
   {
     posts.map((post, index) => (
       <li class="relative grid items-start">
-        <ArticleCard post={post} headingLevel="h2" eager={index === 0} />
+        <ArticleCard post={post} headingLevel={headingLevel} eager={index === 0} />
       </li>
     ))
   }

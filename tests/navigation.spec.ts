@@ -104,7 +104,7 @@ test.describe("Footer", () => {
 
     await expect(
       footer.getByRole("navigation", { name: "Taxonomies" }).getByRole("link"),
-    ).toHaveCount(3);
+    ).toHaveCount(4);
     await expect(footer).toContainText(`© Jacob Proffer ${new Date().getFullYear()}`);
   });
 });

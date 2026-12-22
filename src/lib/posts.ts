@@ -14,7 +14,7 @@ export const sectionDescriptions: Record<Section, string> = {
   japanese:
     "Notes from years of learning Japanese: hiragana and kanji, grammar points like もう and まだ, study tools, and progress reports.",
   travel:
-    "Trip reports from Japan, Iceland, Norway, and Romania: city walks, hikes, waterfalls, food, and practical travel details.",
+    "Trip reports from Japan, Iceland, and Norway: city walks, hikes, waterfalls, food, and practical travel details.",
 };
 
 /** Published posts, newest first (Hugo's default ordering). */
@@ -22,6 +22,19 @@ export async function getPosts(): Promise<Post[]> {
   const posts = await getCollection("posts", ({ data }) => !data.draft);
   return posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
+
+/** Published posts that aren't archived: what the home page, section lists and feeds show. */
+export async function getListedPosts(): Promise<Post[]> {
+  return (await getPosts()).filter((post) => !post.data.archived);
+}
+
+/** Archived posts (from unfinished series), newest first. */
+export async function getArchivedPosts(): Promise<Post[]> {
+  return (await getPosts()).filter((post) => post.data.archived);
+}
+
+/** The most specific series a post belongs to ("Japan 2019" over "Japan"). */
+export const postSeries = (post: Post) => post.data.series.at(-1);
 
 export const postSection = (post: Post) => post.id.split("/")[0];
 export const postSlug = (post: Post) => post.id.split("/").slice(1).join("/");
